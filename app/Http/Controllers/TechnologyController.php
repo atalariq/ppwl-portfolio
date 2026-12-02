@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Technology;
+use App\Support\PortfolioCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -46,6 +47,8 @@ class TechnologyController extends Controller
 
         $technology->update($request->only('name'));
 
+        PortfolioCache::forget(PortfolioCache::FEATURED);
+
         return redirect()->route('admin.technologies.index')->with('success', 'Technology updated.');
     }
 
@@ -56,6 +59,8 @@ class TechnologyController extends Controller
         ]);
 
         $technology->update($request->only('name'));
+
+        PortfolioCache::forget(PortfolioCache::FEATURED);
 
         return back()->with('success', 'Technology updated.');
     }
@@ -69,6 +74,8 @@ class TechnologyController extends Controller
         ]);
 
         Technology::query()->whereIn('id', $validated['ids'])->delete();
+
+        PortfolioCache::forget(PortfolioCache::FEATURED);
 
         return back()->with('success', 'Selected technologies deleted.');
     }
@@ -101,6 +108,8 @@ class TechnologyController extends Controller
     public function destroy(Technology $technology): RedirectResponse
     {
         $technology->delete();
+
+        PortfolioCache::forget(PortfolioCache::FEATURED);
 
         return redirect()->route('admin.technologies.index')->with('success', 'Technology deleted.');
     }

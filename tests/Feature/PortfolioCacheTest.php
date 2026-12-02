@@ -7,6 +7,7 @@ use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Models\Technology;
 use App\Models\User;
 use App\Support\PortfolioCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -128,6 +129,35 @@ class PortfolioCacheTest extends TestCase
             ->assertRedirect(route('admin.skills.index'));
 
         $this->assertFalse(Cache::has(PortfolioCache::SKILLS));
+    }
+
+    public function test_technology_update_forgets_featured_cache(): void
+    {
+        $technology = Technology::create(['name' => 'Laravel']);
+        $project = $this->project();
+        $project->technologies()->attach($technology);
+        Cache::put(PortfolioCache::FEATURED, collect(), 1800);
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.technologies.update', $technology), ['name' => 'Laravel 13'])
+            ->assertRedirect(route('admin.technologies.index'));
+
+        $this->assertFalse(Cache::has(PortfolioCache::FEATURED));
+    }
+
+    public function test_technology_delete_forgets_featured_cache(): void
+    {
+        $technology = Technology::create(['name' => 'Laravel']);
+        $project = $this->project();
+        $project->technologies()->attach($technology);
+        Cache::put(PortfolioCache::FEATURED, collect(), 1800);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.technologies.destroy', $technology))
+            ->assertRedirect(route('admin.technologies.index'));
+
+        $this->assertFalse(Cache::has(PortfolioCache::FEATURED));
+        $this->assertDatabaseMissing('technologies', ['id' => $technology->id]);
     }
 
     public function test_experience_and_education_changes_forget_their_cache(): void
