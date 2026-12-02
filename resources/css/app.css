@@ -269,11 +269,16 @@
     }
 
     .carousel-dot {
-        @apply h-2 w-2 rounded-full bg-border transition;
+        @apply relative h-6 w-6 rounded-full;
     }
 
-    .carousel-dot[aria-current="true"],
-    .carousel-dot-active {
+    .carousel-dot::before {
+        content: "";
+        @apply absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border transition;
+    }
+
+    .carousel-dot[aria-current="true"]::before,
+    .carousel-dot-active::before {
         @apply bg-brand-600;
     }
 }
