@@ -14,6 +14,7 @@ Cache halaman publik dan antrean notifikasi kontak.
 - Cache keys `portfolio.featured` (30 minutes), `portfolio.categories`, `portfolio.skills`, `portfolio.experiences`, and `portfolio.educations` (60 minutes), with invalidation on project, category, skill, experience, education, and technology writes.
 - `SendContactNotification` job with `$tries = 2`, a `failed()` log, and database queue retry handling.
 - Cache status and queue widgets on the admin dashboard, with a POST `/admin/cache/clear` action.
+- `database/scripts/measure-queries.php` for reproducible query counts.
 - Dev container and Codespaces setup for realtime collaboration.
 
 ### Changed
@@ -25,7 +26,7 @@ Cache halaman publik dan antrean notifikasi kontak.
 
 - Built-in `cache`, `jobs`, and `failed_jobs` tables.
 
-Commits: `99b57ae`, `85c5418`, `b61041b`, `17fe485`, `4516f97`.
+Commits: `99b57ae`, `85c5418`, `b61041b`, `17fe485`, `4516f97`, `ebb1a5a`.
 
 ## [Pertemuan 12] - 2026-11-18
 
