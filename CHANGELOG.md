@@ -5,6 +5,21 @@ add a new section every Thursday after the practicum.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Pertemuan 14] - 2026-12-03
+
+Testing and deployment verification.
+
+### Added
+
+- Dedicated `queue` service in `compose.prod.yaml`, running `queue:work` as `www-data`.
+
+### Changed
+
+- Deployment runbook documented: build, up, migrate, optimize, and verification checklist.
+- Image build attempted on the practicum machine; the rootless Docker daemon stopped during PHP extension compilation, so browser verification of the production stack remains.
+
+Commits: `9cb20d9`.
+
 ## [Pertemuan 13] - 2026-11-29
 
 Cache halaman publik dan antrean notifikasi kontak.
