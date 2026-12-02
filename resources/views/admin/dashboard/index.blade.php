@@ -3,18 +3,42 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <x-ui.stat label="Projects" :value="$totalProjects" />
         <x-ui.stat label="Published" :value="$publishedProjects" tone="text-success" />
         <x-ui.stat label="Draft" :value="$draftProjects" tone="text-warning" />
         <x-ui.stat label="Skills" :value="$totalSkills" tone="text-brand-700" />
+        <x-ui.stat label="Messages" :value="$totalMessages" tone="text-brand-700" />
+        <x-ui.stat label="Unread messages" :value="$unreadMessages" tone="text-warning" />
     </div>
 
     <div class="mt-4 grid gap-4 sm:grid-cols-3">
         <x-ui.stat label="Categories" :value="$totalCategories" tone="text-brand-700" />
         <x-ui.stat label="Technologies" :value="$totalTechnologies" tone="text-brand-700" />
         <x-ui.stat label="Gallery images" :value="$totalGalleryImages" tone="text-brand-700" />
+        <x-ui.stat label="Pending jobs" :value="$pendingJobs" tone="text-brand-700" />
+        <x-ui.stat label="Failed jobs" :value="$failedJobs" :tone="$failedJobs > 0 ? 'text-danger' : 'text-brand-700'" />
     </div>
+
+    <x-ui.card class="mt-8" title="Portfolio cache" description="Status key cache yang dipakai halaman publik. Tombol membersihkan kelima key sekaligus.">
+        <x-slot:actions>
+            <form method="POST" action="{{ route('admin.cache.clear') }}">
+                @csrf
+                <x-ui.button type="submit" variant="secondary" size="sm">Bersihkan cache</x-ui.button>
+            </form>
+        </x-slot:actions>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+            @foreach ($cacheStatus as $key => $cached)
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
+                    <code class="text-xs">{{ $key }}</code>
+                    <x-ui.badge :variant="$cached ? 'success' : 'warning'">
+                        {{ $cached ? 'Tersimpan' : 'Kosong' }}
+                    </x-ui.badge>
+                </div>
+            @endforeach
+        </div>
+    </x-ui.card>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <x-ui.card title="Skills by category" description="A count of capabilities, without subjective scores.">

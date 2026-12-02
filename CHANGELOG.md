@@ -5,6 +5,42 @@ add a new section every Thursday after the practicum.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Pertemuan 13] - 2026-11-29
+
+Cache halaman publik dan antrean notifikasi kontak.
+
+### Added
+
+- Cache keys `portfolio.featured` (30 minutes), `portfolio.categories`, `portfolio.skills`, `portfolio.experiences`, and `portfolio.educations` (60 minutes), with invalidation on project, category, skill, experience, education, and technology writes.
+- `SendContactNotification` job with `$tries = 2`, a `failed()` log, and database queue retry handling.
+- Cache status and queue widgets on the admin dashboard, with a POST `/admin/cache/clear` action.
+- `database/scripts/measure-queries.php` for reproducible query counts.
+- Dev container and Codespaces setup for realtime collaboration.
+
+### Changed
+
+- `.mise.toml` runs `composer install` before `php artisan key:generate`, so a clean clone can bootstrap.
+- `config/cache.php` lists the model, collection, pivot, and Carbon classes allowed during unserialization.
+
+### Migrations
+
+- Built-in `cache`, `jobs`, and `failed_jobs` tables.
+
+Commits: `99b57ae`, `85c5418`, `b61041b`, `17fe485`, `4516f97`, `ebb1a5a`.
+
+## [Pertemuan 12] - 2026-11-18
+
+REST API, rate limiting, and contact messages.
+
+### Added
+
+- Public API endpoints for projects, project detail, categories, and technologies under `/api`.
+- Named rate limiters `portfolio-api` (60 requests per minute per IP) and `contact` (3 requests per minute per IP).
+- Contact messages table, public contact form, admin message list/detail, and unread counts.
+- Feature tests for API resources, rate limiting, contact validation, and admin messages.
+
+Commits: `93d0833`.
+
 ## [Pertemuan 11] - 2026-11-12
 
 Search, filter, sorting, and a more complete portfolio admin.
