@@ -236,6 +236,15 @@
         @apply m-auto w-[min(100%-2rem,30rem)] rounded-lg border border-border bg-white p-0 shadow-xl;
     }
 
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+
     .modal::backdrop {
         background: rgb(15 23 42 / 0.45);
     }
@@ -245,8 +254,14 @@
     }
 
     .carousel-track {
+        overscroll-behavior-x: contain;
         scrollbar-width: none;
+        touch-action: pan-x;
         -ms-overflow-style: none;
+    }
+
+    [data-carousel] button {
+        touch-action: manipulation;
     }
 
     .carousel-track::-webkit-scrollbar {
@@ -257,6 +272,7 @@
         @apply h-2 w-2 rounded-full bg-border transition;
     }
 
+    .carousel-dot[aria-current="true"],
     .carousel-dot-active {
         @apply bg-brand-600;
     }

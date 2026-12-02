@@ -1,8 +1,16 @@
-@props(['project'])
+@props(['project', 'priority' => false])
 
 <article class="card flex h-full flex-col overflow-hidden">
     <a href="{{ route('projects.show', $project) }}" class="block aspect-[16/10] overflow-hidden bg-slate-100">
-        <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]">
+        <img
+            src="{{ $project->thumbnailUrl() }}"
+            alt="{{ $project->title }}"
+            width="640"
+            height="400"
+            @if ($priority) fetchpriority="high" @else loading="lazy" @endif
+            decoding="async"
+            class="h-full w-full object-cover transition duration-300 hover:scale-[1.02]"
+        >
     </a>
 
     <div class="card-body flex grow flex-col">

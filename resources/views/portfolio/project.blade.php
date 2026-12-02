@@ -9,7 +9,7 @@
     </a>
 
     <div class="mt-5 aspect-[16/8] overflow-hidden rounded-lg border border-border bg-slate-100">
-        <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" class="h-full w-full object-cover">
+        <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" width="800" height="500" fetchpriority="high" decoding="async" class="h-full w-full object-cover">
     </div>
 
     <div class="mt-8 grid gap-10 lg:grid-cols-[1.5fr_0.5fr]">
@@ -125,7 +125,7 @@
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 @foreach ($project->images as $image)
                     <figure class="card overflow-hidden">
-                        <img src="{{ asset('storage/'.$image->image) }}" alt="{{ $image->caption ?: $project->title }}" class="h-64 w-full object-cover">
+                        <img src="{{ asset('storage/'.$image->image) }}" alt="{{ $image->caption ?: $project->title }}" width="800" height="600" loading="lazy" decoding="async" class="h-64 w-full object-cover">
                         @if ($image->caption)
                             <figcaption class="border-t border-border px-4 py-3 text-sm text-muted">{{ $image->caption }}</figcaption>
                         @endif

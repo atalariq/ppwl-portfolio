@@ -42,11 +42,12 @@
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <x-ui.card title="Skills by category" description="A count of capabilities, without subjective scores.">
+            <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Top skills by category">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Category</th>
-                        <th class="text-right">Skills</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="text-right">Skills</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -60,14 +61,16 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </x-ui.card>
 
         <x-ui.card title="Projects per category" description="Calculated with withCount('projects').">
+            <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Top categories by projects">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Category</th>
-                        <th class="text-right">Projects</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="text-right">Projects</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,6 +84,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </x-ui.card>
     </div>
 
@@ -91,14 +95,14 @@
             </x-ui.button>
         </x-slot:actions>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Latest projects">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Project</th>
-                        <th>Category</th>
-                        <th>Status</th>
-                        <th class="text-right">Actions</th>
+                        <th scope="col">Project</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -106,7 +110,7 @@
                         <tr>
                             <td>
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $project->thumbnailUrl() }}" alt="" class="h-9 w-12 rounded object-cover">
+                                    <img src="{{ $project->thumbnailUrl() }}" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 rounded object-cover">
                                     <span class="font-medium">{{ $project->title }}</span>
                                 </div>
                             </td>

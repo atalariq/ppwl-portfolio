@@ -102,7 +102,7 @@
                     <div class="space-y-4">
                         @foreach ($project->images as $image)
                             <div class="rounded-md border border-border p-3">
-                                <img src="{{ asset('storage/'.$image->image) }}" alt="{{ $image->caption ?: $project->title }}" class="h-36 w-full rounded object-cover">
+                                <img src="{{ asset('storage/'.$image->image) }}" alt="{{ $image->caption ?: $project->title }}" width="400" height="288" loading="lazy" decoding="async" class="h-36 w-full rounded object-cover">
 
                                 <form action="{{ route('admin.projects.images.update', [$project, $image]) }}" method="POST" class="mt-3 flex gap-2">
                                     @csrf

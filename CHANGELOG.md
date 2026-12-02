@@ -17,6 +17,9 @@ Testing and deployment verification.
 
 - Deployment runbook documented: build, up, migrate, optimize, and verification checklist.
 - Image build attempted on the practicum machine; the rootless Docker daemon stopped during PHP extension compilation, so browser verification of the production stack remains.
+- Modernized dialogs and popovers with declarative `commandfor`/`command`, `closedby`, accessible names, and an invoker polyfill.
+- Wired form errors and hints to `aria-describedby`/`aria-invalid`, added table scopes and regions, optimized image loading, and added carousel status/`aria-current`.
+- Updated Vite to 8.4.1 and cleared the npm audit findings.
 
 Commits: `9cb20d9`.
 

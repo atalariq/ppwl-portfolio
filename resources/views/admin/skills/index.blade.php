@@ -5,7 +5,7 @@
 @section('content')
     <x-ui.page-header title="Skills" description="Grouped skills shown on the About page and summarized on the dashboard.">
         <x-slot:actions>
-            <x-ui.button variant="secondary" size="sm" data-dialog-open="bulk-add-skills">
+            <x-ui.button variant="secondary" size="sm" commandfor="bulk-add-skills" command="show-modal">
                 <x-ui.icon name="layers" class="h-4 w-4" /> Bulk add
             </x-ui.button>
             <x-ui.button :href="route('admin.skills.create')">
@@ -29,14 +29,14 @@
     </form>
 
     <div class="mt-4 overflow-hidden rounded-lg border border-border bg-white shadow-sm">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Skills table">
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="w-10"><input type="checkbox" class="rounded border-border text-brand-600 focus:ring-brand-500" data-select-all aria-label="Select all skills"></th>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th class="text-right">Actions</th>
+                        <th scope="col" class="w-10"><input type="checkbox" class="rounded border-border text-brand-600 focus:ring-brand-500" data-select-all aria-label="Select all skills"></th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -47,7 +47,7 @@
                             <td><x-ui.badge variant="muted">{{ $skill->category }}</x-ui.badge></td>
                             <td>
                                 <div class="flex items-center justify-end gap-1">
-                                    <x-ui.icon-button icon="pencil" label="Quick edit {{ $skill->name }}" data-dialog-open="quick-edit-skill-{{ $skill->id }}" />
+                                    <x-ui.icon-button icon="pencil" label="Quick edit {{ $skill->name }}" commandfor="quick-edit-skill-{{ $skill->id }}" command="show-modal" />
                                     <x-ui.icon-button icon="settings" label="Edit {{ $skill->name }}" :href="route('admin.skills.edit', $skill)" />
                                     <form action="{{ route('admin.skills.destroy', $skill) }}" method="POST" data-confirm="Delete the “{{ $skill->name }}” skill?" data-confirm-title="Delete skill">
                                         @csrf
@@ -68,11 +68,11 @@
     <div class="mt-4">{{ $skills->links() }}</div>
 
     @foreach ($skills as $skill)
-        <dialog id="quick-edit-skill-{{ $skill->id }}" class="modal">
+        <dialog id="quick-edit-skill-{{ $skill->id }}" class="modal" closedby="any" aria-labelledby="quick-edit-skill-title-{{ $skill->id }}">
             <form method="POST" action="{{ route('admin.skills.quick-update', $skill) }}" class="modal-card">
                 @csrf
                 @method('PATCH')
-                <h2 class="text-lg font-semibold">Quick edit skill</h2>
+                <h2 id="quick-edit-skill-title-{{ $skill->id }}" class="text-lg font-semibold">Quick edit skill</h2>
                 <div class="mt-5 space-y-4">
                     <x-ui.field label="Name" name="name-{{ $skill->id }}">
                         <input id="name-{{ $skill->id }}" type="text" name="name" value="{{ $skill->name }}" class="input" required>
@@ -86,17 +86,17 @@
                     </x-ui.field>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-dialog-close>Cancel</button>
+                    <button type="button" class="btn btn-secondary btn-sm" commandfor="quick-edit-skill-{{ $skill->id }}" command="close">Cancel</button>
                     <x-ui.button type="submit" size="sm">Save changes</x-ui.button>
                 </div>
             </form>
         </dialog>
     @endforeach
 
-    <dialog id="bulk-add-skills" class="modal">
+    <dialog id="bulk-add-skills" class="modal" closedby="any" aria-labelledby="bulk-add-skills-title">
         <form method="POST" action="{{ route('admin.skills.bulk-store') }}" class="modal-card">
             @csrf
-            <h2 class="text-lg font-semibold">Bulk add skills</h2>
+            <h2 id="bulk-add-skills-title" class="text-lg font-semibold">Bulk add skills</h2>
             <p class="mt-1 text-sm text-muted">One skill per line: <code>Name, Category</code>. The category is optional and defaults to Tools.</p>
             <div class="mt-5">
                 <x-ui.field label="Skills" name="entries">
@@ -104,7 +104,7 @@
                 </x-ui.field>
             </div>
             <div class="mt-6 flex justify-end gap-2">
-                <button type="button" class="btn btn-secondary btn-sm" data-dialog-close>Cancel</button>
+                <button type="button" class="btn btn-secondary btn-sm" commandfor="bulk-add-skills" command="close">Cancel</button>
                 <x-ui.button type="submit" size="sm">Add skills</x-ui.button>
             </div>
         </form>

@@ -57,7 +57,7 @@
             <div class="mt-2 grid gap-3 sm:grid-cols-3">
                 @foreach ($existing as $image)
                     <figure class="overflow-hidden rounded-md border border-border bg-white">
-                        <img src="{{ $image['url'] }}" alt="{{ $image['alt'] ?? $label }}" class="h-28 w-full object-cover">
+                        <img src="{{ $image['url'] }}" alt="{{ $image['alt'] ?? $label }}" width="320" height="112" loading="lazy" decoding="async" class="h-28 w-full object-cover">
                         @if (! empty($image['caption']))
                             <figcaption class="border-t border-border px-3 py-2 text-xs text-muted">{{ $image['caption'] }}</figcaption>
                         @endif
@@ -67,7 +67,7 @@
         </div>
     @endif
 
-    <p class="dropzone-error hidden text-sm text-danger" data-dropzone-error></p>
+    <p class="dropzone-error hidden text-sm text-danger" data-dropzone-error role="alert"></p>
     @if ($hint)
         <p class="help">{{ $hint }}</p>
     @endif

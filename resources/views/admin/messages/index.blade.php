@@ -6,16 +6,16 @@
     <x-ui.page-header title="Messages" description="Pesan yang dikirim melalui form contact." />
 
     <div class="mt-6 overflow-hidden rounded-lg border border-border bg-white shadow-sm">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Contact messages table">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Nama</th>
-                        <th>Email</th>
-                        <th>Subjek</th>
-                        <th>Diterima</th>
-                        <th>Status</th>
-                        <th class="text-right">Actions</th>
+                        <th scope="col">Nama</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Subjek</th>
+                        <th scope="col">Diterima</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>

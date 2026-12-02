@@ -14,6 +14,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    <search aria-label="Filter projects">
     <form method="GET" action="{{ route('projects.index') }}" class="card card-body mt-10">
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-12">
             <x-ui.field label="Search" name="search" class="md:col-span-2 xl:col-span-3">
@@ -74,10 +75,11 @@
             </div>
         </div>
     </form>
+    </search>
 
     <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($projects as $project)
-            <x-project-card :project="$project" />
+            <x-project-card :project="$project" :priority="$loop->first" />
         @empty
             <x-ui.empty-state class="sm:col-span-2 lg:col-span-3" title="No projects found" description="Try a different keyword or reset the filters." />
         @endforelse

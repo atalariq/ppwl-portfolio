@@ -4,7 +4,7 @@
 
     <div class="flex items-center gap-4">
         @if ($user->avatar)
-            <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-20 w-20 rounded-full object-cover">
+            <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" width="80" height="80" loading="lazy" decoding="async" class="h-20 w-20 rounded-full object-cover">
         @else
             <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-900 text-2xl font-semibold text-white">
                 {{ strtoupper(substr($user->name, 0, 1)) }}

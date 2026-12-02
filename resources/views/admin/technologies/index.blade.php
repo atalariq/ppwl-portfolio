@@ -5,7 +5,7 @@
 @section('content')
     <x-ui.page-header title="Technologies" description="Tag projects and power the technology filter on the public site.">
         <x-slot:actions>
-            <x-ui.button variant="secondary" size="sm" data-dialog-open="bulk-add-technologies">
+            <x-ui.button variant="secondary" size="sm" commandfor="bulk-add-technologies" command="show-modal">
                 <x-ui.icon name="layers" class="h-4 w-4" /> Bulk add
             </x-ui.button>
             <x-ui.button :href="route('admin.technologies.create')">
@@ -29,15 +29,15 @@
     </form>
 
     <div class="mt-4 overflow-hidden rounded-lg border border-border bg-white shadow-sm">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Technologies table">
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="w-10"><input type="checkbox" class="rounded border-border text-brand-600 focus:ring-brand-500" data-select-all aria-label="Select all technologies"></th>
-                        <th>Name</th>
-                        <th>Slug</th>
-                        <th>Projects</th>
-                        <th class="text-right">Actions</th>
+                        <th scope="col" class="w-10"><input type="checkbox" class="rounded border-border text-brand-600 focus:ring-brand-500" data-select-all aria-label="Select all technologies"></th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Slug</th>
+                        <th scope="col">Projects</th>
+                        <th scope="col" class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -49,7 +49,7 @@
                             <td>{{ $technology->projects_count }}</td>
                             <td>
                                 <div class="flex items-center justify-end gap-1">
-                                    <x-ui.icon-button icon="pencil" label="Quick edit {{ $technology->name }}" data-dialog-open="quick-edit-technology-{{ $technology->id }}" />
+                                    <x-ui.icon-button icon="pencil" label="Quick edit {{ $technology->name }}" commandfor="quick-edit-technology-{{ $technology->id }}" command="show-modal" />
                                     <x-ui.icon-button icon="settings" label="Edit {{ $technology->name }}" :href="route('admin.technologies.edit', $technology)" />
                                     <form action="{{ route('admin.technologies.destroy', $technology) }}" method="POST" data-confirm="Delete the “{{ $technology->name }}” technology? It will be removed from every project." data-confirm-title="Delete technology">
                                         @csrf
@@ -70,28 +70,28 @@
     <div class="mt-4">{{ $technologies->links() }}</div>
 
     @foreach ($technologies as $technology)
-        <dialog id="quick-edit-technology-{{ $technology->id }}" class="modal">
+        <dialog id="quick-edit-technology-{{ $technology->id }}" class="modal" closedby="any" aria-labelledby="quick-edit-technology-title-{{ $technology->id }}">
             <form method="POST" action="{{ route('admin.technologies.quick-update', $technology) }}" class="modal-card">
                 @csrf
                 @method('PATCH')
-                <h2 class="text-lg font-semibold">Quick edit technology</h2>
+                <h2 id="quick-edit-technology-title-{{ $technology->id }}" class="text-lg font-semibold">Quick edit technology</h2>
                 <div class="mt-5">
                     <x-ui.field label="Name" name="name-{{ $technology->id }}">
                         <input id="name-{{ $technology->id }}" type="text" name="name" value="{{ $technology->name }}" class="input" required>
                     </x-ui.field>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-dialog-close>Cancel</button>
+                    <button type="button" class="btn btn-secondary btn-sm" commandfor="quick-edit-technology-{{ $technology->id }}" command="close">Cancel</button>
                     <x-ui.button type="submit" size="sm">Save changes</x-ui.button>
                 </div>
             </form>
         </dialog>
     @endforeach
 
-    <dialog id="bulk-add-technologies" class="modal">
+    <dialog id="bulk-add-technologies" class="modal" closedby="any" aria-labelledby="bulk-add-technologies-title">
         <form method="POST" action="{{ route('admin.technologies.bulk-store') }}" class="modal-card">
             @csrf
-            <h2 class="text-lg font-semibold">Bulk add technologies</h2>
+            <h2 id="bulk-add-technologies-title" class="text-lg font-semibold">Bulk add technologies</h2>
             <p class="mt-1 text-sm text-muted">One technology name per line. Duplicates and empty lines are skipped.</p>
             <div class="mt-5">
                 <x-ui.field label="Technology names" name="names">
@@ -99,7 +99,7 @@
                 </x-ui.field>
             </div>
             <div class="mt-6 flex justify-end gap-2">
-                <button type="button" class="btn btn-secondary btn-sm" data-dialog-close>Cancel</button>
+                <button type="button" class="btn btn-secondary btn-sm" commandfor="bulk-add-technologies" command="close">Cancel</button>
                 <x-ui.button type="submit" size="sm">Add technologies</x-ui.button>
             </div>
         </form>

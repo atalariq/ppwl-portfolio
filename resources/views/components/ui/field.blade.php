@@ -1,12 +1,17 @@
 @props(['label', 'name', 'error' => null, 'hint' => null])
 
-<div {{ $attributes }}>
+@php
+    $hintId = $hint ? $name.'-hint' : null;
+    $errorId = $error ? $name.'-error' : null;
+@endphp
+
+<div data-field data-hint-id="{{ $hintId }}" data-error-id="{{ $errorId }}" {{ $attributes }}>
     <label for="{{ $name }}" class="label">{{ $label }}</label>
     {{ $slot }}
     @if ($hint)
-        <p class="help">{{ $hint }}</p>
+        <p id="{{ $hintId }}" class="help">{{ $hint }}</p>
     @endif
     @if ($error)
-        <p class="error">{{ $error }}</p>
+        <p id="{{ $errorId }}" class="error">{{ $error }}</p>
     @endif
 </div>

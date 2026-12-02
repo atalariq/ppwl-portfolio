@@ -58,14 +58,21 @@
                 <x-ui.button :href="route('projects.index')" variant="ghost" size="sm">All projects</x-ui.button>
             </div>
 
-            <div data-carousel class="relative mt-6">
-                <div data-carousel-track class="carousel-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2">
+            <div data-carousel class="relative mt-6" aria-roledescription="carousel" aria-label="Featured projects">
+                <div data-carousel-track class="carousel-track flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth pb-2" role="group" aria-label="Featured project slides">
                     @foreach ($featuredProjects as $project)
-                        <div class="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]">
-                            <x-project-card :project="$project" />
+                        <div
+                            class="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]"
+                            role="group"
+                            aria-roledescription="slide"
+                            aria-label="{{ $loop->iteration }} of {{ $featuredProjects->count() }}"
+                        >
+                            <x-project-card :project="$project" :priority="$loop->first" />
                         </div>
                     @endforeach
                 </div>
+
+                <p class="sr-only" data-carousel-status role="status" aria-live="polite"></p>
 
                 <div class="mt-4 flex items-center justify-between gap-3">
                     <div data-carousel-dots class="flex gap-1.5" aria-label="Featured project slides"></div>

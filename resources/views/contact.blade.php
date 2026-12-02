@@ -10,20 +10,20 @@
         <form method="POST" action="{{ route('contact.store') }}" class="card card-body space-y-5">
             @csrf
 
-            <x-ui.field label="Nama" name="name">
-                <input id="name" type="text" name="name" value="{{ old('name') }}" class="input" required maxlength="100">
+            <x-ui.field label="Nama" name="name" :error="$errors->first('name')">
+                <input id="name" type="text" name="name" value="{{ old('name') }}" class="input" required maxlength="100" autocomplete="name">
             </x-ui.field>
 
-            <x-ui.field label="Email" name="email">
-                <input id="email" type="email" name="email" value="{{ old('email') }}" class="input" required maxlength="100">
+            <x-ui.field label="Email" name="email" :error="$errors->first('email')">
+                <input id="email" type="email" name="email" value="{{ old('email') }}" class="input" required maxlength="100" autocomplete="email">
             </x-ui.field>
 
-            <x-ui.field label="Subjek" name="subject">
-                <input id="subject" type="text" name="subject" value="{{ old('subject') }}" class="input" maxlength="200">
+            <x-ui.field label="Subjek" name="subject" :error="$errors->first('subject')">
+                <input id="subject" type="text" name="subject" value="{{ old('subject') }}" class="input" maxlength="200" autocomplete="off">
             </x-ui.field>
 
-            <x-ui.field label="Pesan" name="message">
-                <textarea id="message" name="message" rows="6" class="textarea" required minlength="10" maxlength="5000">{{ old('message') }}</textarea>
+            <x-ui.field label="Pesan" name="message" :error="$errors->first('message')">
+                <textarea id="message" name="message" rows="6" class="textarea" required minlength="10" maxlength="5000" autocomplete="off">{{ old('message') }}</textarea>
             </x-ui.field>
 
             <div class="flex items-center justify-between gap-3">

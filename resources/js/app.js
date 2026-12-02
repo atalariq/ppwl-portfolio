@@ -1,3 +1,7 @@
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    import('invokers-polyfill');
+}
+
 const confirmDialog = document.getElementById('confirm-dialog');
 let pendingForm = null;
 
@@ -34,39 +38,70 @@ if (confirmDialog) {
         confirmDialog.close();
         form?.submit();
     });
+}
 
-    confirmDialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
-        button.addEventListener('click', () => confirmDialog.close());
-    });
+// Preserve click-outside dismissal in browsers without `closedby`.
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (event, dialog) => {
+        const rect = dialog.getBoundingClientRect();
 
-    confirmDialog.addEventListener('click', (event) => {
-        if (event.target === confirmDialog) {
-            confirmDialog.close();
-        }
+        return event.clientX < rect.left
+            || event.clientX > rect.right
+            || event.clientY < rect.top
+            || event.clientY > rect.bottom;
+    };
+
+    document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+        let pressedOutside = false;
+
+        dialog.addEventListener('pointerdown', (event) => {
+            pressedOutside = outside(event, dialog);
+        });
+
+        dialog.addEventListener('pointerup', (event) => {
+            if (pressedOutside && outside(event, dialog)) {
+                dialog.close();
+            }
+        });
     });
 }
 
-document.querySelectorAll('[data-dialog-open]').forEach((button) => {
-    button.addEventListener('click', () => {
-        const dialog = document.getElementById(button.dataset.dialogOpen);
+document.querySelectorAll('[data-field]').forEach((field) => {
+    const control = field.querySelector('input, select, textarea');
 
-        if (dialog) {
-            dialog.showModal();
-        }
-    });
+    if (!control) {
+        return;
+    }
+
+    const hintId = field.dataset.hintId;
+    const errorId = field.dataset.errorId;
+    const describedBy = [hintId, errorId].filter(Boolean);
+
+    if (describedBy.length) {
+        control.setAttribute('aria-describedby', describedBy.join(' '));
+    }
+
+    if (errorId) {
+        control.setAttribute('aria-invalid', 'true');
+        control.dataset.serverInvalid = 'true';
+    }
 });
 
-document.querySelectorAll('dialog').forEach((dialog) => {
-    dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
-        button.addEventListener('click', () => dialog.close());
-    });
+if (CSS.supports('selector(:user-invalid)')) {
+    document.querySelectorAll('form').forEach((form) => {
+        ['blur', 'input', 'invalid'].forEach((eventName) => {
+            form.addEventListener(eventName, (event) => {
+                const control = event.target.closest?.('input, select, textarea');
 
-    dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) {
-            dialog.close();
-        }
+                if (!control || control.dataset.serverInvalid === 'true') {
+                    return;
+                }
+
+                control.setAttribute('aria-invalid', control.matches(':user-invalid') ? 'true' : 'false');
+            }, true);
+        });
     });
-});
+}
 
 document.querySelectorAll('[data-bulk-form]').forEach((form) => {
     const action = form.querySelector('[data-bulk-action]');
@@ -133,6 +168,7 @@ document.querySelectorAll('[data-dropzone]').forEach((root) => {
     const maxFiles = Number(root.dataset.maxFiles || 10);
     let files = [];
     let invalid = false;
+    let objectUrls = [];
 
     if (!input || !area || !preview || !error) {
         return;
@@ -157,6 +193,8 @@ document.querySelectorAll('[data-dropzone]').forEach((root) => {
     };
 
     const render = () => {
+        objectUrls.forEach((url) => URL.revokeObjectURL(url));
+        objectUrls = [];
         preview.replaceChildren();
         clearError();
 
@@ -187,7 +225,11 @@ document.querySelectorAll('[data-dropzone]').forEach((root) => {
             const image = document.createElement('img');
             image.className = 'h-28 w-full object-cover';
             image.alt = file.name;
+            image.width = 320;
+            image.height = 112;
+            image.decoding = 'async';
             const objectUrl = URL.createObjectURL(file);
+            objectUrls.push(objectUrl);
             image.src = objectUrl;
 
             if (minWidth && minHeight) {
@@ -204,7 +246,6 @@ document.querySelectorAll('[data-dropzone]').forEach((root) => {
             remove.setAttribute('aria-label', `Remove ${file.name}`);
             remove.textContent = '×';
             remove.addEventListener('click', () => {
-                URL.revokeObjectURL(objectUrl);
                 files = files.filter((selected) => selected !== file);
                 syncInput();
                 render();
@@ -266,7 +307,10 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
     const previous = root.querySelector('[data-carousel-prev]');
     const next = root.querySelector('[data-carousel-next]');
     const dots = root.querySelector('[data-carousel-dots]');
+    const status = root.querySelector('[data-carousel-status]');
     const slides = track ? Array.from(track.children) : [];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastPage = -1;
 
     if (!track || !dots || slides.length === 0) {
         return;
@@ -295,19 +339,21 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
 
         track.scrollTo({
             left: Math.min(Math.max(page, 0), pages - 1) * pageWidth,
-            behavior: 'smooth',
+            behavior: reduceMotion ? 'auto' : 'smooth',
         });
     };
 
     const renderDots = () => {
         const { pages } = metrics();
         dots.replaceChildren();
+        lastPage = -1;
 
         for (let page = 0; page < pages; page++) {
             const dot = document.createElement('button');
             dot.type = 'button';
             dot.className = 'carousel-dot';
             dot.setAttribute('aria-label', `Go to featured page ${page + 1}`);
+            dot.setAttribute('aria-current', 'false');
             dot.addEventListener('click', () => scrollToPage(page));
             dots.append(dot);
         }
@@ -320,7 +366,9 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
         const page = currentPage();
 
         Array.from(dots.children).forEach((dot, index) => {
-            dot.classList.toggle('carousel-dot-active', index === page);
+            const active = index === page;
+            dot.classList.toggle('carousel-dot-active', active);
+            dot.setAttribute('aria-current', active ? 'true' : 'false');
         });
 
         if (previous) {
@@ -329,6 +377,19 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
 
         if (next) {
             next.disabled = page >= pages - 1 || track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
+        }
+
+        if (previous?.disabled && document.activeElement === previous) {
+            next?.focus();
+        }
+
+        if (next?.disabled && document.activeElement === next) {
+            previous?.focus();
+        }
+
+        if (status && page !== lastPage) {
+            status.textContent = `Featured projects page ${page + 1} of ${pages}`;
+            lastPage = page;
         }
 
         if (pageWidth === 0) {

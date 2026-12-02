@@ -14,6 +14,7 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    <search aria-label="Filter admin projects">
     <form method="GET" action="{{ route('admin.projects.index') }}" class="card card-body mt-6">
         <div class="grid gap-4 md:grid-cols-3">
             <x-ui.field label="Search" name="search">
@@ -46,6 +47,7 @@
             @endif
         </div>
     </form>
+    </search>
 
     <form id="bulk-form" method="POST" action="{{ route('admin.projects.bulk') }}" class="mt-6" data-bulk-form data-bulk-delete-message="Delete the selected projects? This also removes their gallery images.">
         @csrf
@@ -76,19 +78,19 @@
     </form>
 
     <div class="mt-4 overflow-hidden rounded-lg border border-border bg-white shadow-sm">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Projects table">
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="w-10">
+                        <th scope="col" class="w-10">
                             <input type="checkbox" class="rounded border-border text-brand-600 focus:ring-brand-500" data-select-all aria-label="Select all projects">
                         </th>
-                        <th>Project</th>
-                        <th>Category</th>
-                        <th>Status</th>
-                        <th>Featured</th>
-                        <th>Gallery</th>
-                        <th class="text-right">Actions</th>
+                        <th scope="col">Project</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Featured</th>
+                        <th scope="col">Gallery</th>
+                        <th scope="col" class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -99,7 +101,7 @@
                             </td>
                             <td>
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $project->thumbnailUrl() }}" alt="" class="h-10 w-14 rounded object-cover">
+                                    <img src="{{ $project->thumbnailUrl() }}" alt="" width="56" height="40" loading="lazy" decoding="async" class="h-10 w-14 rounded object-cover">
                                     <div class="min-w-0">
                                         <p class="truncate font-medium">{{ $project->title }}</p>
                                         @if ($project->repositoryLabel())
@@ -125,7 +127,7 @@
                             <td>
                                 <div class="flex items-center justify-end gap-1">
                                     <x-ui.icon-button icon="eye" label="Preview {{ $project->title }}" :href="route('projects.show', $project)" target="_blank" rel="noopener noreferrer" />
-                                    <x-ui.icon-button icon="pencil" label="Quick edit {{ $project->title }}" data-dialog-open="quick-edit-project-{{ $project->id }}" />
+                                    <x-ui.icon-button icon="pencil" label="Quick edit {{ $project->title }}" commandfor="quick-edit-project-{{ $project->id }}" command="show-modal" />
                                     <x-ui.icon-button icon="settings" label="Edit {{ $project->title }}" :href="route('admin.projects.edit', $project)" />
                                     <form action="{{ route('admin.projects.destroy', $project) }}" method="POST" data-confirm="Delete “{{ $project->title }}”? This also removes its gallery images." data-confirm-title="Delete project">
                                         @csrf
@@ -146,11 +148,11 @@
     <div class="mt-4">{{ $projects->links() }}</div>
 
     @foreach ($projects as $project)
-        <dialog id="quick-edit-project-{{ $project->id }}" class="modal">
+        <dialog id="quick-edit-project-{{ $project->id }}" class="modal" closedby="any" aria-labelledby="quick-edit-project-title-{{ $project->id }}">
             <form method="POST" action="{{ route('admin.projects.quick-update', $project) }}" class="modal-card">
                 @csrf
                 @method('PATCH')
-                <h2 class="text-lg font-semibold">Quick edit</h2>
+                <h2 id="quick-edit-project-title-{{ $project->id }}" class="text-lg font-semibold">Quick edit</h2>
                 <p class="mt-1 text-sm text-muted">Update the essentials without opening the full editor.</p>
 
                 <div class="mt-5 space-y-4">
@@ -183,7 +185,7 @@
                 </div>
 
                 <div class="mt-6 flex justify-end gap-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-dialog-close>Cancel</button>
+                    <button type="button" class="btn btn-secondary btn-sm" commandfor="quick-edit-project-{{ $project->id }}" command="close">Cancel</button>
                     <x-ui.button type="submit" size="sm">Save changes</x-ui.button>
                 </div>
             </form>
