@@ -27,6 +27,7 @@ Lingkungan uji yang reproducible dan verifikasi production yang benar-benar jala
 
 ### Fixed
 
+- Suite test tidak lagi bergantung pada sisa pekerjaan lokal. `phpunit.xml` menetapkan `APP_KEY`, dan `tests/TestCase.php` memanggil `withoutVite()` supaya test tidak butuh `public/build`. Sebelumnya clone baru gagal dengan `MissingAppKeyException` dan 28 kegagalan `ViteManifestNotFoundException`.
 - `projects.repository_url` kini nullable. Validasi sudah membolehkan nilai kosong sejak pertemuan 11, tetapi kolomnya masih `NOT NULL`, sehingga menyimpan proyek tanpa URL repositori menghasilkan `SQLSTATE[23000]` pada MySQL. Ditemukan saat verifikasi stack production, bukan oleh suite test. Regression test ditambahkan di `ProjectCrudTest`.
 
 ### Migrations
