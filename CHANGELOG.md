@@ -5,6 +5,34 @@ add a new section every Thursday after the practicum.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Lingkungan uji yang reproducible dan verifikasi production yang benar-benar jalan.
+
+### Added
+
+- `scripts/install-php.sh` mengunduh PHP 8.5.8 statis (`static-php-cli`, bundle `bulk`) dan Composer 2.11.3, keduanya dipin dengan sha256, lalu mengekstraknya ke `.php/` yang diabaikan git.
+- `scripts/doctor.php` memeriksa versi PHP, ekstensi, driver PDO, serta dukungan GD/JPEG; `tests/bootstrap.php` menjalankan pemeriksaan yang sama sehingga suite gagal sekali dengan pesan yang bisa ditindaklanjuti.
+- Task `mise run php:install` dan `mise run doctor`; `mise run setup` memanggil `php:install` lebih dulu.
+- `.gitlab-ci.yml` dengan job `test` (doctor, Pint, PHPUnit) dan `compose:validate`.
+- Laravel Boost beserta `boost.json`, `.mcp.json`, dan `.agents/`.
+- Bagian Troubleshooting di README untuk pesan `imagejpeg function is not defined`.
+
+### Changed
+
+- PHP tidak lagi dikompilasi dari source lewat vfox-php. `.mise.toml` hanya mem-pin Node; PHP dan Composer datang dari build statis yang sama di NixOS maupun WSL2.
+- `Dockerfile` mengompilasi `pdo_mysql`, `zip`, `intl`, dan `gd` dalam satu pass `-j"$(nproc)"`, bukan tiga pass berurutan.
+- `composer test` menjalankan `scripts/doctor.php` sebelum `php artisan test`.
+- `laravel/framework` 13.32.0 → 13.45.0, `league/commonmark` 2.10.1 → 2.10.11, Symfony 8.1 → 8.2; `composer audit` bersih dari 18 advisory.
+
+### Fixed
+
+- `projects.repository_url` kini nullable. Validasi sudah membolehkan nilai kosong sejak pertemuan 11, tetapi kolomnya masih `NOT NULL`, sehingga menyimpan proyek tanpa URL repositori menghasilkan `SQLSTATE[23000]` pada MySQL. Ditemukan saat verifikasi stack production, bukan oleh suite test. Regression test ditambahkan di `ProjectCrudTest`.
+
+### Migrations
+
+- `2026_12_03_000001_make_repository_url_nullable_on_projects_table`.
+
 ## [Pertemuan 14] - 2026-12-03
 
 Testing and deployment verification.

@@ -1,20 +1,35 @@
-# PPWL Portfolio Application
+# PPWL Portfolio
 
-Portfolio application for the Advanced Web Programming Practicum (PPWL). The
-application grows across meetings; source work for meeting `x` lives on branch
-`pertemuan<x>`.
+A personal portfolio and project manager built for the Advanced Web Programming
+practicum (PPWL). It has a public site, an admin panel, a read-only REST API, and
+a queue for contact notifications.
 
-## Stack
+The application grows one meeting at a time. Source for meeting `x` lives on
+branch `pertemuan<x>`.
 
-- PHP 8.5 + Laravel 13
-- Node.js 24 + Vite + Tailwind CSS 4
-- MariaDB 11 (Podman/Docker) for local development
-- `mise` for tool versions and repeatable tasks
+## What is in it
 
-## Quick start (WSL2, Linux, macOS)
+- Public pages for home, about, experience, education, and projects, with search,
+  category filters, technology filters, and four sort modes.
+- Admin panel for projects, categories, technologies, skills, gallery images,
+  profile, and incoming contact messages.
+- Read-only JSON API under `/api`, rate limited to 60 requests per minute per IP.
+- Contact form throttled at 3 messages per minute per IP, with a queued
+  notification job.
 
-Prerequisites: `mise`, Podman (or Docker), and the PHP build dependencies listed
-below. On Windows, run these commands inside WSL2.
+## Requirements
+
+| Tool | Why |
+|---|---|
+| [mise](https://mise.jdx.dev/) | Pins Node, downloads PHP, runs every task |
+| `curl` | Used by the PHP download script |
+| Docker or Podman with Compose | Runs MariaDB locally and the production stack |
+
+You do not need a system PHP, Composer, or a C toolchain. `mise run setup`
+downloads a static PHP 8.5 build and Composer into `.php/` and checks both against
+a pinned sha256.
+
+## Quick start
 
 ```sh
 git clone https://github.com/atalariq/ppwl-portfolio.git
@@ -24,162 +39,215 @@ mise run setup
 mise run dev
 ```
 
-Open <http://127.0.0.1:8000>. The admin area lives at <http://127.0.0.1:8000/admin>.
-Use the seeded accounts:
+Open <http://127.0.0.1:8000>. The admin panel is at <http://127.0.0.1:8000/admin>.
 
-- `admin` or `admin@example.com` / `password123` (admin)
-- `test` or `test@example.com` / `password` (non-admin, for 403 checks)
+`mise run setup` installs PHP, Composer and npm dependencies, starts MariaDB,
+generates `APP_KEY`, runs migrations and seeders, links storage, and builds
+assets. The first run downloads PHP, Composer, npm packages, and web fonts, so
+expect a few minutes. Later runs reuse all of it.
 
-Always use `127.0.0.1`, not `localhost`, so cookies, assets, and redirects stay on
-one host.
+`mise run dev` keeps Laravel on port 8000 and Vite on port 5173 running until you
+stop it.
 
-## VS Code Dev Container (optional)
+Use `127.0.0.1`, not `localhost`. Cookies, asset URLs, and redirects assume one
+host.
 
-The dev container provides the same PHP 8.5, Composer, Node 24, and MariaDB-based
-development environment on each machine. It is an alternative to the `mise`
-workflow, not a way to sync files between devices.
+Seeded accounts:
 
-Requirements: Docker Desktop with Docker Compose and VS Code with the Dev
-Containers extension. On Windows, use Docker Desktop's WSL 2 backend; keeping
-the repository in the WSL 2 filesystem is recommended for better file
-performance.
+| Login | Password | Role |
+|---|---|---|
+| `admin@example.com` or `admin` | `password123` | admin |
+| `test@example.com` or `test` | `password` | regular user |
 
-1. Open the repository folder in VS Code and run **Dev Containers: Reopen in
-   Container** from the Command Palette.
-2. On first creation, the container installs dependencies, creates `.env`, runs
-   migrations and seeders, links storage, and builds assets. Its MariaDB runs
-   privately inside Compose and does not publish port 3306 on the host. It
-   derives an ignored `.env.devcontainer` from `.env`, leaving the host's `.env`
-   unchanged.
-3. In separate VS Code terminals, start Laravel and Vite:
+Change these before exposing the application to anyone else.
 
-   ```sh
-   php artisan serve --host=0.0.0.0 --port=8000
-   npm run dev -- --host=0.0.0.0
-   ```
+## Commands
 
-4. Open <http://127.0.0.1:8000>.
-
-Each device has its own checkout, `.env`, database volume, and uploaded files.
-To switch devices without losing changes, commit and push on the current device,
-then pull on the next one. A local dev container does not provide live
-collaboration; use VS Code Live Share while both devices and the host are online
-if you need to edit the same workspace together.
-
-On the host, `mise run` activates the project's pinned tools. For direct PHP
-commands outside a `mise` task, use `mise x -- php ...` or activate mise in the
-shell with `mise activate`.
-
-## Tasks
-
-| Command | Purpose |
+| Command | What it does |
 |---|---|
-| `mise run setup` | Create `.env`, generate key, start DB, install dependencies, migrate, seed, link storage, build assets |
-| `mise run dev` | Start DB, Laravel on `127.0.0.1:8000`, and Vite; uploads allow 8 MB per file and 64 MB per request |
-| `mise run test` | Run PHPUnit |
+| `mise run setup` | First-time setup: PHP, dependencies, database, assets |
+| `mise run dev` | MariaDB, Laravel on port 8000, and Vite |
+| `mise run test` | Environment check, then the PHPUnit suite |
+| `mise run doctor` | Check PHP version, extensions, GD and JPEG support |
+| `mise run php:install` | Download the pinned static PHP and Composer |
 | `mise run build` | Build production assets |
-| `mise run fresh` | Recreate the local database and seed demo data |
+| `mise run fresh` | Drop the database, migrate, and seed |
+| `mise run lint` | Check code style with Pint |
 | `mise run check` | Pint, tests, and asset build |
-| `mise run db:up` / `db:down` | Start or stop MariaDB |
+| `mise run db:up` / `mise run db:down` | Start or stop the local MariaDB container |
 
-## Upload limits
+Run PHP directly with `mise x -- php artisan ...`, or activate mise in your shell
+with `mise activate`.
 
-Local `mise run dev` raises PHP's upload limits to 8 MB per file and 64 MB per
-request. Validation still caps thumbnails, avatars, and gallery images at 4 MB
-per file. The production image ships the same limits in `docker/php.ini` and
-`docker/nginx.conf`.
+## PHP, GD, and the test suite
 
-The database runs in Podman/Docker on `127.0.0.1:3306`. The credentials live in
-`.env` and match `compose.yaml`.
+`mise` does not compile PHP. `scripts/install-php.sh` downloads a
+[static-php-cli](https://static-php.dev/en/) build, PHP 8.5.8 with the `bulk`
+extension set, and Composer 2.11.3. Both are pinned by version and sha256 and
+unpacked into `.php/`, which git ignores.
 
-## Environment files
+`.mise.toml` puts `.php/bin` on `PATH` through `[env] _.path`. The `php` and
+`composer` commands, `mise run` tasks, and `vendor/bin/*` scripts all use the same
+interpreter. The `bulk` bundle carries `gd` with JPEG, PNG and FreeType, `intl`,
+`zip`, `pdo_mysql`, and `pdo_sqlite`, which matches the extension set the
+production image builds.
 
-- `.env.example` is the local template; copy it to `.env`.
-- `.env.prod.example` is the production template; copy it to `.env.prod` on the
-  server.
-- `.env` and `.env.prod` are never committed.
+Five tests create fake images with `UploadedFile::fake()->image('*.jpg')`. That
+helper calls GD in memory and writes the result to a temporary file. It reads no
+file from disk, and the application never calls GD itself: uploads are moved, not
+resized, and the `dimensions` rule uses core `getimagesize()`.
 
-There is no `.env.local` cascade and no second database port. Local development
-uses `.env`; production uses `APP_ENV=prod` and `.env.prod`.
+If GD lacks the JPEG codec, Laravel throws
+`imagejpeg function is not defined and image cannot be generated` from
+`Illuminate\Http\Testing\FileFactory`. To catch that before PHPUnit starts,
+`scripts/doctor.php` checks the PHP version, the required extensions, the PDO
+drivers, and `function_exists('imagejpeg')`. Both `tests/bootstrap.php` and the
+`composer test` script run it.
 
-## PHP build dependencies
-
-`mise` installs PHP from source through vfox-php. Install the build dependencies
-first.
-
-Ubuntu/WSL2:
-
-```sh
-sudo apt-get update
-sudo apt-get install -y build-essential autoconf bison re2c pkg-config \
-  libxml2-dev libssl-dev libicu-dev libzip-dev libonig-dev \
-  libcurl4-openssl-dev libpng-dev libjpeg-dev libfreetype6-dev \
-  libwebp-dev libgmp-dev libsodium-dev libreadline-dev libbz2-dev
+```
+$ mise run doctor
+PHP             8.5.8 (cli)
+gd              ok
+intl            ok
+zip             ok
+pdo:mysql       ok
+pdo:sqlite      ok
+gd: JPEG        ok
+gd: imagejpeg   ok
+Semua pemeriksaan lulus.
 ```
 
-macOS:
+If the check fails, reinstall the build:
 
 ```sh
-xcode-select --install
-brew install autoconf bison re2c pkg-config libxml2 openssl@3 icu4c \
-  zlib libzip oniguruma freetype jpeg libpng webp gmp libsodium readline bzip2
+rm -rf .php && mise run php:install
 ```
 
-The first `mise install` can take 5–15 minutes because PHP is compiled.
-
-## Full container (deploy or demo)
-
-The full stack runs PHP-FPM + nginx + MariaDB in containers.
-
-```sh
-cp .env.prod.example .env.prod
-# edit APP_KEY, APP_URL, DB credentials
-php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
-podman-compose -p ppwl-prod -f compose.prod.yaml up -d --build
-podman-compose -p ppwl-prod -f compose.prod.yaml run --rm app php artisan migrate --seed --force
-```
-
-Open <http://127.0.0.1:8080>. Docker users can replace `podman-compose` with
-`docker compose`. The application image is defined in `Dockerfile` and also works
-with `podman build`.
-
-For a real deployment, set `APP_URL`, `APP_KEY`, database credentials, and
-`SESSION_SECURE_COOKIE=true` in `.env.prod`; do not commit it.
-
-For a temporary public preview, start the optional Cloudflare Quick Tunnel after
-the app stack is running:
-
-```sh
-docker compose -p ppwl-prod -f compose.prod.yaml --profile tunnel up -d cloudflared
-docker compose -p ppwl-prod -f compose.prod.yaml --profile tunnel logs -f cloudflared
-```
-
-Open the `trycloudflare.com` URL printed in the logs. Stop public access with
-`docker compose -p ppwl-prod -f compose.prod.yaml --profile tunnel stop cloudflared`.
-Use `podman-compose` instead of `docker compose` if using Podman. Quick Tunnels
-are temporary and public to anyone with the URL; do not use them for production
-or leave demo accounts/passwords enabled. The tunnel service is disabled unless
-the `tunnel` profile is explicitly selected.
-
-## Tests and assets
+## Tests
 
 ```sh
 mise run test
-mise run build
 ```
 
-Tests use in-memory SQLite through `phpunit.xml`; local development uses MariaDB.
+The suite runs on in-memory SQLite, configured in `phpunit.xml`. Local development
+uses MariaDB. Tests never touch the development database.
 
-## Application areas
+## Production stack
 
-- Routes: `routes/web.php`, `routes/auth.php`
-- Controllers: `app/Http/Controllers/`
-- Models: `app/Models/`
-- Views: `resources/views/`
-- Design system: `resources/css/app.css`, `resources/views/components/ui/`, `DESIGN.md`
-- Migrations and seeders: `database/`
-- Container files: `.devcontainer/`, `Dockerfile`, `compose.yaml`, `compose.prod.yaml`, `docker/`
+The production image runs PHP-FPM, nginx, and supervisor in one container, with
+MariaDB and a queue worker beside it.
 
-## Changelog
+```sh
+cp .env.prod.example .env.prod
+# set APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD, APP_URL
+docker compose -p ppwl-prod -f compose.prod.yaml up -d --build
+docker compose -p ppwl-prod -f compose.prod.yaml run --rm app php artisan migrate --seed --force
+```
 
-See [CHANGELOG.md](CHANGELOG.md). Every meeting adds one section.
+The application is at <http://127.0.0.1:8080>. Three services run: `app`, `queue`,
+and `db`. Uploads live in the `app-storage` volume, database files in `db-data`.
+
+`SESSION_SECURE_COOKIE=true` is correct for HTTPS. Turn it off only when you test
+login over plain HTTP on your own machine.
+
+Redeploy after a code change:
+
+```sh
+docker compose -p ppwl-prod -f compose.prod.yaml up -d --build
+docker compose -p ppwl-prod -f compose.prod.yaml exec -T app php artisan migrate --force
+```
+
+Never run `docker compose down -v` on a stack you want to keep. It deletes both
+volumes.
+
+An optional Cloudflare Quick Tunnel is available through the `tunnel` profile.
+Quick Tunnels are public and temporary, so use them for a demo, never for real
+data.
+
+## Troubleshooting
+
+**`imagejpeg function is not defined and image cannot be generated`**
+PHP loaded GD without the JPEG codec. Run `mise run doctor`, then
+`rm -rf .php && mise run php:install`. Adding image files to the repository does
+not help, because the tests generate their images in memory.
+
+**`db` container unhealthy**
+`DB_ROOT_PASSWORD` is empty, or `DB_USERNAME` is set to `root`. Fill in
+`.env.prod` as shown in `.env.prod.example`. MariaDB reads these values only on
+the first start with an empty volume.
+
+**`SQLSTATE[HY000] [2002] Connection refused`**
+Inside a container, `DB_HOST=127.0.0.1` points at the container itself. Set
+`DB_HOST=db`.
+
+**`SQLSTATE[HY000] [1045] Access denied`**
+The database password changed after the volume was created. Restore the original
+password, or remove the volume and start over.
+
+**`Bind for 0.0.0.0:8080 failed: port is already allocated`**
+Another container holds the port. Check with
+`docker ps --format '{{.Names}} {{.Ports}}'`, then stop it or change the port
+mapping in `compose.prod.yaml`.
+
+**Jobs pile up in the `jobs` table**
+The `queue` container is down or restarting. Check
+`docker compose -p ppwl-prod -f compose.prod.yaml ps queue` and read its logs.
+`QUEUE_CONNECTION` must be `database`.
+
+**`npm run build` fails with `fetch failed` in `laravel:fonts`**
+The asset build downloads web fonts from bunny.net. On a slow or filtered
+network the request times out. Retry `mise run build`, or allow outbound HTTPS to
+`fonts.bunny.net`.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `app/` | Controllers, models, jobs, form requests |
+| `routes/` | `web.php`, `auth.php`, `api.php`, `console.php` |
+| `resources/` | Blade views, CSS, JavaScript |
+| `database/` | Migrations, seeders, factories |
+| `tests/` | Feature and unit tests, `bootstrap.php` |
+| `scripts/` | `install-php.sh`, `doctor.php` |
+| `docker/` | nginx, supervisor, php.ini, entrypoint |
+| `.devcontainer/` | VS Code dev container and its Compose file |
+
+## Branches and remotes
+
+`origin` is GitHub, `gitlab` is the mirror used by the practicum deployment flow.
+Push both:
+
+```sh
+git push origin pertemuan14
+git push gitlab pertemuan14
+```
+
+## CI
+
+`.gitlab-ci.yml` runs two jobs on a shared runner.
+
+- `test` installs the same PHP extensions as the `Dockerfile`, then runs
+  `scripts/doctor.php`, `pint --test`, and `php artisan test`.
+- `compose:validate` copies `.env.prod.example` to `.env.prod` and runs
+  `docker compose -f compose.prod.yaml config --quiet`.
+
+There is no deploy job. You start the production stack yourself, as shown above.
+
+## Environment files
+
+| File | Purpose |
+|---|---|
+| `.env.example` | Template for local development |
+| `.env.prod.example` | Template for the production stack |
+| `.env` | Local values, never committed |
+| `.env.prod` | Production values, never committed |
+
+There is no `.env.local` cascade and no second database port. Local development
+reads `.env`. The production stack reads `.env.prod`.
+
+## For coding agents
+
+Agent instructions live in `AGENTS.md`, generated by
+[Laravel Boost](https://laravel.com/docs/boost). `boost.json`, `.mcp.json`, and
+the skill tree in `.agents/` belong to that setup. Per-agent copies of the same
+skills are gitignored.
