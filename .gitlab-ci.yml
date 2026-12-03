@@ -20,7 +20,7 @@ default:
     - apt-get update -qq
     - apt-get install -y -qq --no-install-recommends git unzip libjpeg62-turbo-dev libpng-dev libfreetype6-dev libzip-dev libicu-dev
     - docker-php-ext-configure gd --with-freetype --with-jpeg
-    - docker-php-ext-install -j"$(nproc)" gd intl zip
+    - docker-php-ext-install -j"$(nproc)" gd intl zip pdo_mysql
     - curl -fsSL -o /usr/local/bin/composer "https://getcomposer.org/download/${COMPOSER_VERSION}/composer.phar"
     - chmod +x /usr/local/bin/composer
     - composer install --prefer-dist --no-progress
@@ -28,6 +28,7 @@ default:
 test:
   stage: test
   script:
+    - cp .env.example .env
     - php scripts/doctor.php
     - vendor/bin/pint --test
     - php artisan test
