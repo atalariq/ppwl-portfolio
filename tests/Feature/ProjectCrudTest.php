@@ -98,6 +98,24 @@ class ProjectCrudTest extends TestCase
         $this->assertDatabaseMissing('projects', ['repository_url' => 'https://github.com/atalariq/my-project']);
     }
 
+    public function test_store_accepts_a_project_without_repository_url(): void
+    {
+        $response = $this->post(route('admin.projects.store'), [
+            'title' => 'Project Without Repository',
+            'description' => 'A project that only links to a live demo.',
+            'project_url' => 'https://example.com/demo',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.projects.index'));
+        $response->assertSessionHasNoErrors();
+
+        $project = Project::where('title', 'Project Without Repository')->firstOrFail();
+
+        $this->assertNull($project->repository_url);
+        $this->assertNull($project->repositoryLabel());
+    }
+
     public function test_edit_page_is_accessible(): void
     {
         $project = Project::create([
