@@ -31,3 +31,12 @@ Homestead.yaml
 Thumbs.db
 .mise/
 .mise.local.toml
+/.php
+
+# Laravel Boost menulis salinan skill untuk tiap agent. Yang di-commit hanya
+# direktori generik .agents/ dan berkas akar; sisanya duplikat.
+/.amp
+/.claude
+/.factory
+/.grok
+/.pi

@@ -1,11 +1,22 @@
 [tools]
-php = "8.5.12"
 node = "24.21.0"
 
+[env]
+_.path = ["./.php/bin"]
+
+[tasks."php:install"]
+description = "Unduh PHP statis yang sudah dipin (tanpa kompilasi)"
+run = "bash scripts/install-php.sh"
+
+[tasks.doctor]
+description = "Periksa PHP, ekstensi, dan dukungan GD/JPEG untuk test"
+run = "php scripts/doctor.php"
+
 [tasks.setup]
-description = "Install dependencies, start the database, migrate, and build assets"
+description = "Pasang PHP dan dependensi, jalankan database, migrasi, lalu build aset"
 run = """
 set -eu
+mise run php:install
 [ -f .env ] || cp .env.example .env
 composer install --no-interaction --prefer-dist
 if ! grep -q '^APP_KEY=base64:' .env; then
@@ -19,7 +30,7 @@ npm run build
 """
 
 [tasks.dev]
-description = "Start MariaDB, Laravel on 127.0.0.1:8000, and Vite"
+description = "Jalankan MariaDB, Laravel di 127.0.0.1:8000, dan Vite"
 run = """
 set -eu
 mise run db:up
@@ -30,7 +41,7 @@ npm run dev
 """
 
 [tasks."db:up"]
-description = "Start MariaDB with Podman or Docker Compose"
+description = "Jalankan MariaDB dengan Podman atau Docker Compose"
 run = """
 set -eu
 if command -v podman-compose >/dev/null 2>&1; then
@@ -43,7 +54,7 @@ fi
 """
 
 [tasks."db:down"]
-description = "Stop the local database container"
+description = "Hentikan container database lokal"
 run = """
 set -eu
 if command -v podman-compose >/dev/null 2>&1; then
@@ -56,23 +67,23 @@ fi
 """
 
 [tasks.test]
-description = "Run the PHP test suite"
+description = "Jalankan suite test PHP"
 run = "composer test"
 
 [tasks.build]
-description = "Build production frontend assets"
+description = "Build aset frontend untuk production"
 run = "npm run build"
 
 [tasks.fresh]
-description = "Recreate the local database and seed demo data"
+description = "Buat ulang database lokal dan isi data demo"
 run = "php artisan migrate:fresh --seed"
 
 [tasks.lint]
-description = "Check code style"
+description = "Periksa gaya kode"
 run = "vendor/bin/pint --test"
 
 [tasks.check]
-description = "Run style checks, tests, and asset build"
+description = "Jalankan pemeriksaan gaya, test, dan build aset"
 run = """
 set -eu
 vendor/bin/pint --test
