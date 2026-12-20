@@ -17,6 +17,12 @@ branch `pertemuan<x>`.
 - Contact form throttled at 3 messages per minute per IP, with a queued
   notification job.
 
+## Video walkthrough
+
+A recorded walkthrough for the final exam covers the public pages, the admin
+panel, the JSON API, the queue, and a code walkthrough:
+<https://youtu.be/3dbJM5FoS9Q>.
+
 ## Requirements
 
 | Tool | Why |
